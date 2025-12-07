@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PestShield — Home Pest Detection & Prevention</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7fafc; --card:#fff; --muted:#6b7280; --accent:#ef4444; --accent2:#10b981;
+    --radius:12px; --shadow: 0 8px 24px rgba(12,18,25,0.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Arial;background:var(--bg);color:#072226}
+  .wrap{max-width:1100px;margin:18px auto;padding:18px}
+  header{display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#fff,#f3f7f7);display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:var(--shadow)}
+  h1{margin:0;font-size:20px}
+  .muted{color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr 380px;gap:14px;margin-top:14px}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);padding:14px;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid rgba(10,15,20,0.03)}
+  .row{display:flex;gap:8px;align-items:center}
+  input[type="file"]{display:block}
+  .thumb{width:100%;height:220px;background:#f4f6f6;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:contain;display:block}
+  select,input,textarea,button{font-family:inherit}
+  select,input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef0;background:#fff}
+  .btn{background:var(--accent2);color:#042a22;padding:10px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+  .danger{background:var(--accent);color:#fff}
+  .small{font-size:13px;color:var(--muted)}
+  .log-item{padding:10px;border-radius:10px;border:1px solid #eef2f4;margin-bottom:8px;background:#fff}
+  .plan-step{padding:10px;border-radius:8px;border-left:4px solid #e6eef0;background:#fbfcfc;margin-bottom:8px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid #eef2f4;font-weight:700;cursor:pointer}
+  .top-right{display:flex;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">🛡️</div>
+        <div>
+          <h1 id="title">PestShield — Home Pest Detection & Prevention</h1>
+          <div id="subtitle" class="muted">Log sightings, preview photos, follow plans, and find help — privacy-first.</div>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <label class="small" id="langLabel">Language</label>
+        <select id="lang" style="padding:8px;border-radius:8px;border:1px solid #e6eef0">
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: detection + action -->
+      <section class="card">
+        <strong id="step1Title">1) Upload Photo & Log a Sighting</strong>
+        <div id="step1Sub" class="small" style="margin-top:6px">Take a close photo of the pest, droppings, or damage — multiple photos help.</div>
+
+        <div style="margin-top:10px">
+          <label class="small" id="photoLabel">Photo</label>
+          <input id="photoInput" type="file" accept="image/*" />
+          <div class="thumb" id="thumb">No photo yet</div>
+        </div>
+
+        <div style="margin-top:10px" class="row">
+          <div style="flex:1">
+            <label class="small" id="suspectLabel">Suspected pest</label>
+            <select id="suspect">
+              <option value="unknown">-- Choose or pick "Unknown" --</option>
+              <option value="bedbug">Bedbug</option>
+              <option value="rat">Rat / Rodent</option>
+              <option value="cockroach">Cockroach</option>
+              <option value="termite">Termite</option>
+              <option value="other">Other / Unsure</option>
+            </select>
+          </div>
+          <div style="width:160px">
+            <label class="small" id="whereLabel">Where found</label>
+            <input id="locationText" placeholder="e.g., bedroom mattress" />
+          </div>
+        </div>
+
+        <div style="margin-top:10px" class="row">
+          <div style="flex:1">
+            <label class="small" id="notesLabel">Notes</label>
+            <input id="notes" placeholder="Behavior, droppings, bites, date first seen..." />
+          </div>
+          <div style="width:160px">
+            <label class="small" id="countLabel">Count (approx.)</label>
+            <input id="count" type="number" min="0" step="1" value="1" />
+          </div>
+        </div>
+
+        <div style="margin-top:10px" class="row actions">
+          <button id="logBtn" class="btn">Log Sighting</button>
+          <button id="autoLoc" class="pill">Capture GPS</button>
+          <button id="clearPhoto" class="pill">Clear Photo</button>
+        </div>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid #eef4f4" />
+
+        <strong id="guideTitle">2) Quick Identification Guide</strong>
+        <div id="guideSub" class="small" style="margin-top:6px">Use these common signs to help decide which pest you have.</div>
+
+        <div style="margin-top:8px" id="guide">
+          <!-- steps filled by translations -->
+        </div>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid #eef4f4" />
+
+        <strong id="planTitle">3) Action Plan (based on your selection)</strong>
+        <div id="planSub" class="small" style="margin-top:6px">Select a pest and click "Show Plan".</div>
+        <div id="actionPlan" style="margin-top:8px">
+          <div class="plan-step" id="planPrompt"><strong>Step</strong> — choose a pest then press Show Plan.</div>
+        </div>
+        <div style="margin-top:8px" class="row actions">
+          <button id="showPlan" class="btn">Show Plan</button>
+          <button id="scheduleReminder" class="pill">Set Reminder</button>
+        </div>
+
+        <div style="margin-top:12px" class="small" id="safetyNote"><strong>Safety notice:</strong> For severe infestations or structural damage, contact a licensed pest professional and avoid DIY chemical overuse.</div>
+      </section>
+
+      <!-- Right: logs, export, local help -->
+      <aside class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong id="savedTitle">Saved Sightings</strong><div id="savedSub" class="small">Local logs stored in this browser</div></div>
+          <div class="small" id="exportLabel">Exportable</div>
+        </div>
+
+        <div style="margin-top:10px">
+          <button id="refreshBtn" class="pill">Refresh</button>
+          <button id="exportBtn" class="btn">Export CSV</button>
+          <button id="clearBtn" class="pill">Clear All</button>
+        </div>
+
+        <div id="logs" style="margin-top:10px;max-height:360px;overflow:auto"></div>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid #eef4f4" />
+
+        <strong id="helpersTitle">Local Help & Tips</strong>
+        <div id="helpersSub" class="small" style="margin-top:6px">Add trusted contacts or use the sample list below.</div>
+
+        <div id="helpers" style="margin-top:8px"></div>
+
+        <div style="margin-top:8px">
+          <label class="small" id="addHelperLabel">Add new helper</label>
+          <input id="helperName" placeholder="Name or business" />
+          <input id="helperPhone" placeholder="Phone or URL" style="margin-top:6px" />
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="addHelper" class="btn">Add Helper</button>
+            <button id="clearHelpers" class="pill">Clear Helpers</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="footer" id="footerText">PestShield • Built by Lynette — privacy-first, client-side demo</div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+/* ======= BILINGUAL STRINGS ======= */
+const I18N = {
+  en: {
+    title: 'PestShield — Home Pest Detection & Prevention',
+    subtitle: 'Log sightings, preview photos, follow plans, and find help — privacy-first.',
+    step1Title: '1) Upload Photo & Log a Sighting',
+    step1Sub: 'Take a close photo of the pest, droppings, or damage — multiple photos help.',
+    photoLabel: 'Photo',
+    suspectLabel: 'Suspected pest',
+    whereLabel: 'Where found',
+    notesLabel: 'Notes',
+    countLabel: 'Count (approx.)',
+    logBtn: 'Log Sighting',
+    autoLoc: 'Capture GPS',
+    clearPhoto: 'Clear Photo',
+    guideTitle: '2) Quick Identification Guide',
+    guideSub: 'Use these common signs to help decide which pest you have.',
+    planTitle: '3) Action Plan (based on your selection)',
+    planSub: 'Select a pest and click "Show Plan".',
+    showPlan: 'Show Plan',
+    scheduleReminder: 'Set Reminder',
+    safetyNote: 'Safety notice: For severe infestations or structural damage, contact a licensed pest professional and avoid DIY chemical overuse.',
+    savedTitle: 'Saved Sightings',
+    savedSub: 'Local logs stored in this browser',
+    exportLabel: 'Exportable',
+    refresh: 'Refresh',
+    export: 'Export CSV',
+    clearAll: 'Clear All',
+    helpersTitle: 'Local Help & Tips',
+    helpersSub: 'Add trusted contacts or use the sample list below.',
+    addHelper: 'Add Helper',
+    clearHelpers: 'Clear Helpers',
+    footer: 'PestShield • Built by Lynette — privacy-first, client-side demo',
+    chooseUnknown: '-- Choose or pick "Unknown" --',
+    unknown: 'Unknown',
+    other: 'Other / Unsure',
+    view: 'View',
+    delete: 'Delete',
+    report: 'Report',
+    reportCopied: 'Report copied to clipboard — paste into email or message',
+    noPhotoYet: 'No photo yet',
+    noLogs: 'No sightings logged yet.',
+    promptReminderDays: 'Remind in how many days? (e.g., 1)',
+    reminderSaved: 'Reminder saved in the browser. You will need to check the app to see reminders.',
+    confirmClearLogs: 'Clear ALL saved sightings?',
+    confirmDeleteLog: 'Delete this log?',
+    cannotGetLocation: 'Could not get location: ',
+    cannotFindLog: 'Cannot find log'
+  },
+  fr: {
+    title: 'Bouclier Anti-Nuisibles — Détection et Prévention',
+    subtitle: 'Enregistrez les observations, prévisualisez les photos, suivez des plans, et trouvez de l’aide — confidentialité prioritaire.',
+    step1Title: '1) Importer une photo et enregistrer une observation',
+    step1Sub: 'Prenez une photo rapprochée du nuisible, des déjections ou des dégâts — plusieurs photos aident.',
+    photoLabel: 'Photo',
+    suspectLabel: 'Nuisible présumé',
+    whereLabel: 'Lieu trouvé',
+    notesLabel: 'Remarques',
+    countLabel: 'Nombre (approx.)',
+    logBtn: 'Enregistrer l’observation',
+    autoLoc: 'Capturer GPS',
+    clearPhoto: 'Effacer la photo',
+    guideTitle: '2) Guide d’identification rapide',
+    guideSub: 'Utilisez ces signes courants pour déterminer le nuisible.',
+    planTitle: '3) Plan d’action (selon votre sélection)',
+    planSub: 'Sélectionnez un nuisible puis cliquez sur "Voir le plan".',
+    showPlan: 'Voir le plan',
+    scheduleReminder: 'Programmer un rappel',
+    safetyNote: 'Avis sécurité : pour les infestations graves ou des dégâts structurels, contactez un professionnel agréé et évitez l’utilisation excessive de produits chimiques.',
+    savedTitle: 'Observations enregistrées',
+    savedSub: 'Les enregistrements sont stockés dans ce navigateur',
+    exportLabel: 'Exportable',
+    refresh: 'Actualiser',
+    export: 'Exporter CSV',
+    clearAll: 'Tout effacer',
+    helpersTitle: 'Aide locale & conseils',
+    helpersSub: 'Ajoutez des contacts de confiance ou utilisez la liste d’exemples ci-dessous.',
+    addHelper: 'Ajouter un contact',
+    clearHelpers: 'Effacer les contacts',
+    footer: 'Bouclier Anti-Nuisibles • Construit par Lynette — démo côté client, respect de la vie privée',
+    chooseUnknown: '-- Choisir ou sélectionner "Inconnu" --',
+    unknown: 'Inconnu',
+    other: 'Autre / Incertain',
+    view: 'Voir',
+    delete: 'Supprimer',
+    report: 'Signaler',
+    reportCopied: 'Rapport copié dans le presse-papiers — collez-le dans un e-mail ou message',
+    noPhotoYet: 'Aucune photo',
+    noLogs: 'Aucune observation enregistrée.',
+    promptReminderDays: 'Rappeler dans combien de jours ? (ex. 1)',
+    reminderSaved: 'Rappel enregistré dans le navigateur. Vérifiez l’application pour voir les rappels.',
+    confirmClearLogs: 'Effacer TOUTES les observations enregistrées ?',
+    confirmDeleteLog: 'Supprimer cette observation ?',
+    cannotGetLocation: 'Impossible d’obtenir la position : ',
+    cannotFindLog: 'Impossible de trouver l’enregistrement'
+  }
+};
+
+/* ======= Data & Plans (kept same) ======= */
+const LOG_KEY_PREFIX = 'ps_log_';
+const HELPERS_KEY = 'ps_helpers';
+
+const PLANS = {
+  bedbug: [
+    {en:'Isolate bedding: remove sheets and wash hot (≥60°C) or seal mattress in plastic for 1 year.', fr:'Isolez la literie : retirez les draps et lavez à chaud (≥60°C) ou scellez le matelas dans du plastique pendant 1 an.'},
+    {en:'Vacuum mattress seams and edges; dispose of vacuum bag immediately in a sealed bag.', fr:'Aspirez les coutures et bords du matelas ; jetez immédiatement le sac de l’aspirateur dans un sac scellé.'},
+    {en:'Reduce clutter near the bed and use mattress encasements.', fr:'Réduisez le désordre près du lit et utilisez des housses de matelas.'},
+    {en:'If bites or heavy infestation: consult licensed pest control (heat treatment often required).', fr:'En cas de piqûres ou d’infestation importante : consultez un professionnel agréé (traitement thermique souvent requis).'}
+  ],
+  rat: [
+    {en:'Seal entry points: inspect walls, pipes, vents; block holes >6mm with steel wool or metal mesh.', fr:'Bouchez les points d’entrée : inspectez murs, tuyaux, évents ; obstruez les trous >6mm avec de la laine d’acier ou un grillage métallique.'},
+    {en:'Remove food sources: keep food sealed, secure garbage bins, clear compost access.', fr:'Supprimez les sources de nourriture : conservez les aliments scellés, sécurisez les poubelles, empêchez l’accès au compost.'},
+    {en:'Set traps in runways (snap traps) or use professional bait stations; avoid loose poison if children/pets present.', fr:'Placez des pièges dans les couloirs (pièges à bascule) ou utilisez des postes d’appâts professionnels ; évitez les poisons en vrac si enfants/animaux présents.'},
+    {en:'Call a professional for heavy infestations or structural damage.', fr:'Contactez un professionnel pour les infestations importantes ou les dégâts structurels.'}
+  ],
+  cockroach: [
+    {en:'Clean food residues and grease; store food in sealed containers.', fr:'Nettoyez résidus alimentaires et graisses ; conservez les aliments dans des contenants hermétiques.'},
+    {en:'Fix leaks and reduce moisture. Use sticky traps to monitor activity.', fr:'Réparez les fuites et réduisez l’humidité. Utilisez des pièges collants pour surveiller l’activité.'},
+    {en:'Use boric acid baits or gel baits placed safely; avoid spraying indiscriminately.', fr:'Utilisez des appâts à base d’acide borique ou des gels placés en sécurité ; évitez les pulvérisations indiscriminées.'},
+    {en:'For heavy infestations, schedule professional fumigation.', fr:'Pour les infestations importantes, planifiez une fumigation professionnelle.'}
+  ],
+  termite: [
+    {en:'Look for mud tubes, hollow-sounding wood, and discarded wings.', fr:'Recherchez des tunnels de boue, du bois creux et des ailes rejetées.'},
+    {en:'Reduce wood-to-soil contact and fix leaks; remove wood debris near foundation.', fr:'Réduisez le contact bois-sol et réparez les fuites ; retirez les débris de bois près des fondations.'},
+    {en:'Termites require professional treatment — contact certified pest control immediately.', fr:'Les termites nécessitent un traitement professionnel — contactez immédiatement un spécialiste certifié.'}
+  ],
+  unknown: [
+    {en:'Log multiple sightings with photos over several days to identify pattern.', fr:'Enregistrez plusieurs observations avec photos sur plusieurs jours pour repérer un motif.'},
+    {en:'Keep areas clean, reduce hiding spots, and monitor with sticky traps.', fr:'Gardez les zones propres, réduisez les cachettes et surveillez avec des pièges collants.'},
+    {en:'Share photos with local health office or exterminator for identification.', fr:'Partagez les photos avec le service de santé local ou un exterminateur pour identification.'}
+  ]
+};
+
+/* ======= DOM refs ======= */
+const photoInput = document.getElementById('photoInput');
+const thumb = document.getElementById('thumb');
+const suspect = document.getElementById('suspect');
+const notes = document.getElementById('notes');
+const locationText = document.getElementById('locationText');
+const countInput = document.getElementById('count');
+const logBtn = document.getElementById('logBtn');
+const clearPhoto = document.getElementById('clearPhoto');
+const autoLoc = document.getElementById('autoLoc');
+const logsEl = document.getElementById('logs');
+const refreshBtn = document.getElementById('refreshBtn');
+const exportBtn = document.getElementById('exportBtn');
+const clearBtn = document.getElementById('clearBtn');
+const showPlanBtn = document.getElementById('showPlan');
+const actionPlanEl = document.getElementById('actionPlan');
+const scheduleReminderBtn = document.getElementById('scheduleReminder');
+
+const helperName = document.getElementById('helperName');
+const helperPhone = document.getElementById('helperPhone');
+const addHelper = document.getElementById('addHelper');
+const helpersEl = document.getElementById('helpers');
+const clearHelpers = document.getElementById('clearHelpers');
+
+const langSelect = document.getElementById('lang');
+
+/* ======= State ======= */
+let tempImageData = null;
+let tempGPS = null;
+let currentLang = 'en';
+
+/* ======= Utility ======= */
+function t(key){ // quick translator getter for simple keys
+  if(!I18N[currentLang]) return key;
+  return I18N[currentLang][key] || I18N['en'][key] || key;
+}
+
+/* ======= Photo preview ======= */
+photoInput.addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) { thumb.innerHTML = t('noPhotoYet'); tempImageData = null; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    tempImageData = reader.result;
+    thumb.innerHTML = `<img src="${tempImageData}" alt="photo">`;
+  };
+  reader.readAsDataURL(f);
+});
+clearPhoto.addEventListener('click', ()=>{ photoInput.value = ''; tempImageData = null; thumb.innerHTML = t('noPhotoYet'); });
+
+/* ======= GPS capture ======= */
+autoLoc.addEventListener('click', ()=> {
+  if(!navigator.geolocation) return alert(t('cannotGetLocation') + 'unsupported');
+  autoLoc.textContent = 'Locating…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    tempGPS = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+    autoLoc.textContent = currentLang === 'fr' ? 'GPS capturé' : 'GPS captured';
+    setTimeout(()=> { autoLoc.textContent = t('autoLoc') || 'Capture GPS'; }, 2500);
+  }, err => {
+    autoLoc.textContent = t('autoLoc');
+    alert(t('cannotGetLocation') + (err.message || 'permission denied'));
+  }, { timeout: 10000 });
+});
+
+/* ======= Logging ======= */
+logBtn.addEventListener('click', ()=> {
+  const s = suspect.value || 'unknown';
+  const loc = locationText.value.trim() || '';
+  const note = notes.value.trim() || '';
+  const count = parseInt(countInput.value) || 0;
+  const time = new Date().toISOString();
+  const data = { suspect: s, location: loc, note, count, time, image: tempImageData, gps: tempGPS };
+  const key = LOG_KEY_PREFIX + Date.now();
+  localStorage.setItem(key, JSON.stringify(data));
+  tempImageData = null; tempGPS = null;
+  photoInput.value = ''; thumb.innerHTML = t('noPhotoYet');
+  locationText.value = ''; notes.value = ''; countInput.value = 1; suspect.value = 'unknown';
+  refreshLogs();
+  alert(currentLang === 'fr' ? 'Observation enregistrée localement' : 'Sighting logged locally');
+});
+
+/* ======= Logs reading/rendering ======= */
+function readLogs(){
+  const out = [];
+  for(const k in localStorage){
+    if(k.indexOf(LOG_KEY_PREFIX) === 0){
+      try{
+        const d = JSON.parse(localStorage.getItem(k));
+        out.push({ key:k, data:d });
+      }catch(e){}
+    }
+  }
+  out.sort((a,b)=> b.key.localeCompare(a.key));
+  return out;
+}
+
+function refreshLogs(){
+  const logs = readLogs();
+  logsEl.innerHTML = '';
+  if(logs.length === 0) logsEl.innerHTML = `<div class="small">${t('noLogs')}</div>`;
+  logs.forEach(l=>{
+    const d = l.data;
+    const div = document.createElement('div'); div.className = 'log-item';
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>${d.suspect}</strong> <div class="small">${d.location || ''}</div></div>
+        <div class="small">${new Date(d.time).toLocaleString()}</div>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+        <div style="width:96px;height:72px;border-radius:8px;overflow:hidden;background:#fafafa;display:flex;align-items:center;justify-content:center">${d.image? `<img src="${d.image}" style="width:100%;height:100%;object-fit:cover">` : '<div class="small">' + t('noPhotoYet') + '</div>'}</div>
+        <div style="flex:1">
+          <div class="small">${d.note || ''}</div>
+          <div class="small" style="margin-top:6px">${d.gps ? (currentLang==='fr' ? 'GPS: ' : 'GPS: ') + d.gps.lat.toFixed(4)+', '+d.gps.lon.toFixed(4) : ''}</div>
+          <div style="margin-top:8px;display:flex;gap:6px">
+            <button class="pill" onclick='viewLog("${l.key}")'>${t('view')}</button>
+            <button class="pill" onclick='deleteLog("${l.key}")'>${t('delete')}</button>
+            <button class="pill" onclick='reportLog("${l.key}")'>${t('report')}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    logsEl.appendChild(div);
+  });
+}
+
+/* ======= View / Delete / Report ======= */
+window.viewLog = function(key){
+  const raw = localStorage.getItem(key);
+  if(!raw) return alert(t('cannotFindLog'));
+  const d = JSON.parse(raw);
+  alert(`${currentLang==='fr' ? 'Observation' : 'Sighting'}: ${d.suspect}\n${currentLang==='fr' ? 'Lieu' : 'Location'}: ${d.location}\n${currentLang==='fr' ? 'Nombre' : 'Count'}: ${d.count}\n${currentLang==='fr' ? 'Remarques' : 'Notes'}: ${d.note}\n${currentLang==='fr' ? 'Heure' : 'Time'}: ${new Date(d.time).toLocaleString()}\nGPS: ${d.gps ? d.gps.lat + ',' + d.gps.lon : 'none'}`);
+}
+
+window.deleteLog = function(key){ if(!confirm(t('confirmDeleteLog'))) return; localStorage.removeItem(key); refreshLogs(); }
+
+window.reportLog = function(key){
+  const raw = localStorage.getItem(key);
+  if(!raw) return alert(t('cannotFindLog'));
+  const d = JSON.parse(raw);
+  const body = `${currentLang==='fr' ? 'Rapport de nuisible' : 'Pest report'}\nType: ${d.suspect}\nLocation: ${d.location}\nTime: ${new Date(d.time).toLocaleString()}\nNotes: ${d.note}\nGPS: ${d.gps ? d.gps.lat+','+d.gps.lon : 'none'}`;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(body).then(()=> alert(t('reportCopied')));
+  } else {
+    alert(body);
+  }
+}
+
+/* ======= Export CSV ======= */
+exportBtn.addEventListener('click', ()=> {
+  const logs = readLogs();
+  if(logs.length === 0) return alert(currentLang==='fr' ? "Aucune observation à exporter" : "No logs to export");
+  let csv = 'suspect,location,count,notes,time,gps_lat,gps_lon\n';
+  logs.forEach(l=>{
+    const d = l.data;
+    const lat = d.gps ? d.gps.lat : '';
+    const lon = d.gps ? d.gps.lon : '';
+    const safe = str => `"${String(str||'').replace(/"/g,'""')}"`;
+    csv += `${safe(d.suspect)},${safe(d.location)},${d.count || 0},${safe(d.note)},${safe(d.time)},${lat},${lon}\n`;
+  });
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'pestshield_logs.csv'; a.click(); URL.revokeObjectURL(url);
+});
+
+/* ======= Clear logs ======= */
+clearBtn.addEventListener('click', ()=> {
+  if(!confirm(t('confirmClearLogs'))) return;
+  const keys = [];
+  for(const k in localStorage) if(k.indexOf(LOG_KEY_PREFIX)===0) keys.push(k);
+  keys.forEach(k=> localStorage.removeItem(k));
+  refreshLogs();
+});
+
+/* ======= Show Plan (bilingual) ======= */
+showPlanBtn.addEventListener('click', ()=>{
+  const key = suspect.value || 'unknown';
+  const planArr = PLANS[key] || PLANS.unknown;
+  actionPlanEl.innerHTML = '';
+  planArr.forEach((p,i)=>{
+    const div = document.createElement('div'); div.className = 'plan-step';
+    const text = currentLang === 'fr' ? (p.fr || p.en) : (p.en || p.fr);
+    div.innerHTML = `<strong>${currentLang==='fr' ? 'Étape' : 'Step'} ${i+1}.</strong> ${text}`;
+    actionPlanEl.appendChild(div);
+  });
+});
+
+/* ======= Reminders (simple) ======= */
+scheduleReminderBtn.addEventListener('click', ()=>{
+  const days = prompt(t('promptReminderDays'), '1');
+  const n = parseInt(days);
+  if(!n || n<=0) return alert('Invalid');
+  const remindAt = Date.now() + n*24*60*60*1000;
+  localStorage.setItem('ps_reminder_' + Date.now(), JSON.stringify({ at: remindAt, suspect: suspect.value || 'unknown' }));
+  alert(t('reminderSaved'));
+});
+
+/* ======= Helpers management ======= */
+function loadHelpers(){
+  try{
+    const h = JSON.parse(localStorage.getItem(HELPERS_KEY) || '[]');
+    helpersEl.innerHTML = '';
+    if(h.length === 0) helpersEl.innerHTML = `<div class="small">${t('noLogs')}</div>`;
+    h.forEach((x,i)=>{
+      const div = document.createElement('div'); div.className = 'log-item';
+      div.innerHTML = `<strong>${x.name}</strong><div class="small">${x.phone}</div><div style="margin-top:6px"><button class="pill" onclick='callHelper(${i})'>${currentLang==='fr'?'Copier':'Copy'}</button> <button class="pill" onclick='deleteHelper(${i})'>${currentLang==='fr'?'Supprimer':'Delete'}</button></div>`;
+      helpersEl.appendChild(div);
+    });
+  }catch(e){ helpersEl.innerHTML = '<div class="small">Error loading helpers</div>'; }
+}
+
+addHelper.addEventListener('click', ()=> {
+  const name = helperName.value.trim(); const phone = helperPhone.value.trim();
+  if(!name || !phone) return alert(currentLang==='fr' ? 'Entrez nom et téléphone/URL' : 'Enter both name and phone/URL');
+  const arr = JSON.parse(localStorage.getItem(HELPERS_KEY) || '[]');
+  arr.push({ name, phone });
+  localStorage.setItem(HELPERS_KEY, JSON.stringify(arr));
+  helperName.value = ''; helperPhone.value = '';
+  loadHelpers();
+});
+clearHelpers.addEventListener('click', ()=> { if(!confirm(currentLang==='fr'?'Effacer tous les contacts?':'Clear all helpers?')) return; localStorage.removeItem(HELPERS_KEY); loadHelpers(); });
+
+window.callHelper = function(i){
+  const arr = JSON.parse(localStorage.getItem(HELPERS_KEY) || '[]');
+  const h = arr[i];
+  if(!h) return alert(currentLang==='fr'?'Contact introuvable':'Helper not found');
+  if(navigator.clipboard) navigator.clipboard.writeText(h.phone).then(()=> alert((currentLang==='fr'?'Contact copié: ':'Contact copied: ') + h.phone));
+  else alert((currentLang==='fr'?'Contact: ':'Contact: ') + h.phone);
+}
+
+window.deleteHelper = function(i){
+  const arr = JSON.parse(localStorage.getItem(HELPERS_KEY) || '[]');
+  if(!arr[i]) return;
+  if(!confirm(currentLang==='fr'?'Supprimer ce contact?':'Delete this helper?')) return;
+  arr.splice(i,1);
+  localStorage.setItem(HELPERS_KEY, JSON.stringify(arr));
+  loadHelpers();
+}
+
+/* ======= Language switcher ======= */
+langSelect.addEventListener('change', (e)=> {
+  currentLang = e.target.value || 'en';
+  applyLanguage();
+});
+
+/* ======= Apply i18n to UI ======= */
+function applyLanguage(){
+  document.getElementById('title').textContent = I18N[currentLang].title;
+  document.getElementById('subtitle').textContent = I18N[currentLang].subtitle;
+  document.getElementById('step1Title').textContent = I18N[currentLang].step1Title;
+  document.getElementById('step1Sub').textContent = I18N[currentLang].step1Sub;
+  document.getElementById('photoLabel').textContent = I18N[currentLang].photoLabel || 'Photo';
+  document.getElementById('suspectLabel').textContent = I18N[currentLang].suspectLabel;
+  document.getElementById('whereLabel').textContent = I18N[currentLang].whereLabel;
+  document.getElementById('notesLabel').textContent = I18N[currentLang].notesLabel;
+  document.getElementById('countLabel').textContent = I18N[currentLang].countLabel;
+  logBtn.textContent = I18N[currentLang].logBtn;
+  autoLoc.textContent = I18N[currentLang].autoLoc;
+  clearPhoto.textContent = I18N[currentLang].clearPhoto;
+  document.getElementById('guideTitle').textContent = I18N[currentLang].guideTitle;
+  document.getElementById('guideSub').textContent = I18N[currentLang].guideSub;
+  document.getElementById('planTitle').textContent = I18N[currentLang].planTitle;
+  document.getElementById('planSub').textContent = I18N[currentLang].planSub;
+  showPlanBtn.textContent = I18N[currentLang].showPlan;
+  scheduleReminderBtn.textContent = I18N[currentLang].scheduleReminder;
+  document.getElementById('safetyNote').innerHTML = `<strong>${currentLang==='fr'?'Avis sécurité:':'Safety notice:'}</strong> ${I18N[currentLang].safetyNote.replace(/^Safety notice: /,'')}`;
+  document.getElementById('savedTitle').textContent = I18N[currentLang].savedTitle;
+  document.getElementById('savedSub').textContent = I18N[currentLang].savedSub;
+  document.getElementById('exportLabel').textContent = I18N[currentLang].exportLabel;
+  refreshBtn.textContent = I18N[currentLang].refresh;
+  exportBtn.textContent = I18N[currentLang].export;
+  clearBtn.textContent = I18N[currentLang].clearAll;
+  document.getElementById('helpersTitle').textContent = I18N[currentLang].helpersTitle;
+  document.getElementById('helpersSub').textContent = I18N[currentLang].helpersSub;
+  addHelper.textContent = I18N[currentLang].addHelper;
+  clearHelpers.textContent = I18N[currentLang].clearHelpers;
+  document.getElementById('footerText').textContent = I18N[currentLang].footer;
+  // options in suspect select: keep them but translate display text
+  const suspects = {
+    unknown: I18N[currentLang].unknown || 'Unknown',
+    bedbug: currentLang==='fr' ? 'Punaises de lit' : 'Bedbug',
+    rat: currentLang==='fr' ? 'Rat / Rongeur' : 'Rat / Rodent',
+    cockroach: currentLang==='fr' ? 'Cafard' : 'Cockroach',
+    termite: currentLang==='fr' ? 'Termite' : 'Termite',
+    other: I18N[currentLang].other || (currentLang==='fr' ? 'Autre / Incertain' : 'Other / Unsure')
+  };
+  suspect.innerHTML = '';
+  Object.keys(suspects).forEach(k=>{
+    const opt = document.createElement('option'); opt.value = k; opt.textContent = suspects[k];
+    suspect.appendChild(opt);
+  });
+  // update static guide content (translated)
+  const guideEl = document.getElementById('guide');
+  guideEl.innerHTML = '';
+  if(currentLang === 'fr'){
+    const frSteps = [
+      {title:'Punaises de lit', text:'Petits insectes brun-rouge, souvent dans les coutures du matelas, piqûres sur la peau, petites taches foncées sur les draps.'},
+      {title:'Rats / Rongeurs', text:'Excréments en forme de pellets, fils/meubles rongés, activité nocturne, nids de matériaux déchirés.'},
+      {title:'Cafards', text:'Insectes ovales aplatis, traces grasses, odeur nauséabonde, excréments ressemblant à du poivre.'},
+      {title:'Termites', text:'Tubes de boue, bois qui sonne creux, ailes rejetées près des fenêtres.'},
+      {title:'Si vous n’êtes pas sûr', text:'Enregistrez l’observation et suivez le plan "Inconnu" ci-dessous ; les photos et répétitions aident les pros.'}
+    ];
+    frSteps.forEach(s => {
+      const d = document.createElement('div'); d.className='plan-step';
+      d.innerHTML = `<strong>${s.title}</strong> — ${s.text}`;
+      guideEl.appendChild(d);
+    });
+  } else {
+    const enSteps = [
+      {title:'Bedbugs', text:'Small reddish-brown insects, often found in mattress seams, tiny blood bites on skin, dark droppings on sheets.'},
+      {title:'Rats / Rodents', text:'Pellet-shaped droppings, gnawed wires/furniture, nocturnal movement, nests of shredded material.'},
+      {title:'Cockroaches', text:'Flattened oval insects, greasy smear marks, strong musty smell, droppings like pepper.'},
+      {title:'Termites', text:'Mud tubes, hollow-sounding wood, and discarded wings near windowsills.'},
+      {title:'If Unsure', text:'Log the sighting and follow "Unknown" plan below; photos + repeat sightings help professionals identify.'}
+    ];
+    enSteps.forEach(s => {
+      const d = document.createElement('div'); d.className='plan-step';
+      d.innerHTML = `<strong>${s.title}</strong> — ${s.text}`;
+      guideEl.appendChild(d);
+    });
+  }
+}
+
+/* ======= Init & reminders check ======= */
+function init(){
+  applyLanguage();
+  refreshLogs();
+  loadHelpers();
+  // show pending reminders
+  for(const k in localStorage){
+    if(k.startsWith('ps_reminder_')){
+      try{
+        const r = JSON.parse(localStorage.getItem(k));
+        if(r.at && r.at <= Date.now()){
+          alert((currentLang==='fr'?'Rappel: ':'Reminder: ') + (r.suspect || 'pest') + ' ' + (currentLang==='fr'?'vérifiez les observations':'check the sightings'));
+          localStorage.removeItem(k);
+        }
+      }catch(e){}
+    }
+  }
+  // wire some buttons text for older labels
+  refreshBtn.textContent = t('refresh');
+  exportBtn.textContent = t('export');
+}
+
+refreshBtn.addEventListener('click', refreshLogs);
+
+/* Run init */
+init();
+
+</script>
+</body>
+</html>
